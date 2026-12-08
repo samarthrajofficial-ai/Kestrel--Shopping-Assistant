@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kestrel Settings & Privacy</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="settings-container">
+    <header class="settings-header">
+      <div class="brand">
+        <img src="../icons/icon32.png" alt="Kestrel Logo" class="brand-logo" />
+        <h2>Kestrel Settings & Privacy</h2>
+      </div>
+      <p class="tagline">Manage your local storage, privacy guardrails, and backend endpoints.</p>
+    </header>
+
+    <!-- Section 1: Backend Connection -->
+    <div class="settings-card">
+      <h3>🌐 Backend API Server</h3>
+      <p class="desc">Where the Kestrel AI intent engine, cross-store comparison, and cache live. Use <code>http://127.0.0.1:8000</code> locally, or paste a Cloudflare Tunnel / ngrok URL (e.g. <code>https://api.yourdomain.com</code>) to let friends test remotely without running Python locally.</p>
+      <div class="form-group">
+        <label for="backend-url-input">Backend Cloud URL</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="backend-url-input" class="text-input" style="flex:1;" placeholder="http://127.0.0.1:8000" />
+          <button id="btn-test-connection" class="btn-secondary" type="button" style="white-space:nowrap; padding:6px 12px;">Test Server</button>
+        </div>
+        <span id="connection-status" style="font-size:12px; margin-top:4px; display:block;"></span>
+      </div>
+    </div>
+
+    <!-- Section 2: Privacy & PII Scrubbing (F-23) -->
+    <div class="settings-card">
+      <h3>🛡️ Data & Privacy Protection</h3>
+      <p class="desc">Kestrel automatically strips emails, phone numbers, payment tokens, and addresses before sending any request.</p>
+      
+      <div class="toggle-row">
+        <div>
+          <strong>Hide Personal Info Automatically</strong>
+          <p class="subtext">Automatically sanitizes all outbound intent and chat requests.</p>
+        </div>
+        <input type="checkbox" id="toggle-pii" checked />
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <strong>Opt-Out of Aggregated Trend Data</strong>
+          <p class="subtext">Prevent contributing fully anonymized category volume counts.</p>
+        </div>
+        <input type="checkbox" id="toggle-optout-trends" checked />
+      </div>
+    </div>
+
+    <!-- Section 3: Goal Lifecycle -->
+    <div class="settings-card">
+      <h3>🎯 Auto-Clear Old Shopping Goals</h3>
+      <div class="form-group">
+        <label for="goal-expiry-select">Auto-expire inactive goals after:</label>
+        <select id="goal-expiry-select" class="select-input">
+          <option value="7">7 Days</option>
+          <option value="14">14 Days</option>
+          <option value="30" selected>30 Days (Recommended)</option>
+          <option value="60">60 Days</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Section 4: Data Management -->
+    <div class="settings-card danger-zone">
+      <h3>🗑️ Clear Local Data</h3>
+      <p class="desc">Delete all stored goals, watched products, and detected purchase histories from this browser.</p>
+      <div class="btn-group">
+        <button id="btn-view-data" class="btn-secondary">View Stored Data</button>
+        <button id="btn-clear-data" class="btn-danger">Clear All Local Data</button>
+      </div>
+      <pre id="data-inspector" class="data-box hidden"></pre>
+    </div>
+
+    <div class="action-footer">
+      <button id="btn-save-settings" class="btn-primary">Save Settings</button>
+      <span id="save-status" class="save-status"></span>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

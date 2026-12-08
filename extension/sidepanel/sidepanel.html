@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kestrel - Shopping Assistant</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <!-- Enterprise Header Bar -->
+  <header class="app-header">
+    <div class="header-brand">
+      <img src="../icons/icon32.png" alt="Kestrel" class="brand-logo" />
+      <div class="brand-text-wrap">
+        <div class="brand-title-row">
+          <h1 class="brand-title">Kestrel</h1>
+</div>
+        <p class="brand-subtitle">Shopping Assistant</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="backend-status-pill" class="status-indicator" title="Checking service status...">Connecting</span>
+      <div id="state-pill" class="state-pill pill-grey">Ready</div>
+      <button id="btn-refresh-context" class="icon-action-btn" title="Synchronize Product Context" aria-label="Refresh Context">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+      </button>
+      <button id="theme-toggle-btn" class="icon-action-btn" title="Switch Color Theme" aria-label="Toggle Theme">
+        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Active Product Context Strip -->
+  <section id="product-strip" class="product-strip">
+    <div class="product-info-compact">
+      <div class="product-strip-label">Active Product Context</div>
+      <div id="p-title" class="product-title">Awaiting product selection...</div>
+      <div id="p-spec-chips" class="product-spec-chips hidden"></div>
+      <div class="product-meta">
+        <span id="p-price" class="product-price">—</span>
+        <span id="p-store" class="product-store"></span>
+        <span id="p-fit-badge" class="fit-mini-tag">Browsing</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enterprise Navigation Bar -->
+  <nav class="nav-tabs" aria-label="Workspace Navigation">
+    <button class="tab-btn active" data-tab="tab-ask" title="Unified Product Q&amp;A &amp; Cross-Store Discovery">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        <circle cx="11.5" cy="10.5" r="2.5"></circle>
+        <line x1="15.5" y1="14.5" x2="13.3" y2="12.3"></line>
+      </svg>
+      <span>Ask &amp; Find</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-compare" title="Multi-Merchant Price Matrix">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Compare</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-reviews" title="Verified Review &amp; Defect Intelligence">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+      </svg>
+      <span>Reviews</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-goal" title="Target Specifications &amp; Budget Criteria">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <circle cx="12" cy="12" r="6"></circle>
+        <circle cx="12" cy="12" r="2"></circle>
+      </svg>
+      <span>Criteria</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-history" title="90-Day Price History &amp; Forecast">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+      <span>Trends</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-coupons" title="Net Price &amp; Offer Calculator">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+        <line x1="2" y1="10" x2="22" y2="10"></line>
+      </svg>
+      <span>Offers</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-tracker" title="Price Alerts &amp; Order Ledger">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      <span>Monitors</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-intel" title="External Community Consensus">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+      <span>Intel</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: ASK & FIND (Unified Product Q&A + Cross-Store Discovery) -->
+  <main id="tab-ask" class="tab-content active">
+    <div class="panel-section-banner">
+      <div class="panel-section-title">Unified Product Analyst &amp; Market Finder</div>
+      <div class="panel-section-sub">Ask about the active product page or search and compare any product across stores in one chat.</div>
+    </div>
+
+    <div id="chat-messages" class="chat-container">
+      <div class="chat-bubble bubble-kestrel">
+        <strong>Kestrel Analyst Ready.</strong> Ask questions about the product open on your screen (specs, value, trade-offs) <em>or</em> search for any product across retailers (e.g., <em>"Best 5G camera phone under ₹30,000"</em>).
+      </div>
+    </div>
+
+    <!-- Quick Evaluation & Discovery Prompts -->
+    <div class="quick-prompts">
+      <button id="chip-specs-perf" class="quick-chip ask-quick-chip" data-query="Tell me about its core performance specs, build quality, and real-world value.">Specs &amp; Performance</button>
+      <button class="quick-chip ask-quick-chip" data-query="What are the primary trade-offs or limitations of this product?">Trade-Offs</button>
+      <button class="quick-chip ask-quick-chip" data-query="Is the current listed price fair compared to segment benchmarks?">Price Valuation</button>
+      <button class="quick-chip ask-quick-chip" data-query="Find best alternatives to this product with better value">Find Alternatives</button>
+    </div>
+
+    <div class="chat-input-bar">
+      <input type="text" id="chat-input" placeholder="Ask about this product or search across stores..." />
+      <button id="chat-send-btn" class="send-btn" title="Submit Question">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- TAB 3: COMPARE (Multi-Merchant Price Matrix) -->
+  <section id="tab-compare" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Multi-Merchant Price Matrix</h3>
+          <p class="text-muted">Ranked strictly by net value and model match. Direct retailer links only.</p>
+        </div>
+      </div>
+
+      <div id="compare-table-container" class="table-wrapper">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Merchant</th>
+              <th>Listed Price</th>
+              <th>Variance</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+        <div id="compare-other-retailers" class="other-retailers-card hidden"></div>
+        <div style="margin-top: 12px; display: flex; gap: 8px;">
+          <button id="btn-share-cart" class="btn-action-primary full-width">Export Shareable Comparison Link</button>
+        </div>
+        <div class="footnote-text">Live merchant telemetry. Final stock availability and regional shipping terms are confirmed on the retailer's product page.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: REVIEWS (Verified Review & Defect Analysis) -->
+  <section id="tab-reviews" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Verified Review &amp; Defect Intelligence</h3>
+        <button id="btn-refresh-reviews" class="btn-secondary-sm">Refresh Analysis</button>
+      </div>
+      <div id="review-banner-container"></div>
+      <p class="text-muted" id="review-sample-note" style="margin-bottom:10px;">Synthesizing verified buyer feedback and specification telemetry.</p>
+
+      <div class="review-block">
+        <h4 class="review-section-heading heading-positive">Key Strengths</h4>
+        <ul id="review-pros" class="review-list">
+          <li>Evaluating product strengths...</li>
+        </ul>
+      </div>
+
+      <div class="review-block">
+        <h4 class="review-section-heading heading-negative">Reported Limitations</h4>
+        <ul id="review-cons" class="review-list">
+          <li>Evaluating product trade-offs...</li>
+        </ul>
+      </div>
+
+      <div class="review-block">
+        <h4 class="review-section-heading heading-warning">Buyer Considerations &amp; Defect Patterns</h4>
+        <ul id="review-complaints" class="review-list">
+          <li>Scanning for recurring defect patterns...</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: CRITERIA (Target Specifications & Budget Manager) -->
+  <section id="tab-goal" class="tab-content">
+    <div class="card" id="all-goals-card">
+      <div class="card-header">
+        <h3 class="card-title">Saved Target Profiles</h3>
+        <button id="btn-auto-match-goal" class="btn-secondary-sm" title="Automatically select the profile matching the active product">Auto-Select Profile</button>
+      </div>
+      <div id="goals-carousel-container" style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <div class="card goal-card">
+      <div class="card-header">
+        <h3 class="card-title">Configure Target Criteria</h3>
+        <button id="btn-delete-goal" class="btn-text-danger">Clear Active</button>
+      </div>
+
+      <div id="goal-empty-view" class="empty-state">
+        <p>No active target criteria configured. Define your workload and budget ceiling to enable automated product scoring.</p>
+        <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+          <button id="btn-create-from-active" class="btn-action-primary">Set Criteria from Active Product</button>
+          <button id="btn-create-custom-goal" class="btn-secondary-sm" style="width:100%; padding:8px 12px;">Create Custom Criteria</button>
+        </div>
+      </div>
+
+      <div id="goal-active-view" class="goal-details hidden">
+        <div class="form-group">
+          <label for="goal-text-input">Target Workload &amp; Specifications</label>
+          <input type="text" id="goal-text-input" class="form-input" placeholder="e.g. 5G Smartphone with OIS camera under ₹35,000" />
+        </div>
+
+        <div class="form-group">
+          <div class="flex-between">
+            <label for="goal-budget-slider">Maximum Budget Ceiling (INR)</label>
+            <span id="budget-val" class="font-bold text-blue">₹40,000</span>
+          </div>
+          <input type="range" id="goal-budget-slider" min="100" max="500000" step="1" value="40000" class="range-slider">
+          <div style="margin-top:6px;">
+            <input type="number" id="goal-budget-input" min="1" max="10000000" class="form-input" placeholder="Enter exact budget (₹)" value="40000">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="goal-category-select">Product Category</label>
+            <select id="goal-category-select" class="form-input">
+              <option value="smartphone">Smartphone</option>
+              <option value="laptop">Laptop</option>
+              <option value="desktop_pc">Desktop System</option>
+              <option value="tablet">Tablet</option>
+              <option value="smartwatch">Smartwatch &amp; Wearables</option>
+              <option value="audio">Audio &amp; Headphones</option>
+              <option value="tv">TV &amp; Projectors</option>
+              <option value="camera">Camera &amp; Imaging</option>
+              <option value="gaming">Gaming &amp; VR</option>
+              <option value="pc_components">PC Components</option>
+              <option value="storage">Storage (SSD / HDD)</option>
+              <option value="peripherals">Peripherals &amp; Displays</option>
+              <option value="robotics_components">Robotics &amp; SBCs</option>
+              <option value="networking">Networking &amp; Wi-Fi</option>
+              <option value="power_accessories">Power &amp; Charging</option>
+              <option value="smart_home">Smart Home &amp; Security</option>
+              <option value="appliance">Major Appliances</option>
+              <option value="home_kitchen">Home &amp; Kitchen</option>
+              <option value="personal_care">Personal Care &amp; Grooming</option>
+              <option value="fitness_sports">Fitness &amp; Sports</option>
+              <option value="furniture">Furniture &amp; Ergonomics</option>
+              <option value="luggage_bags">Luggage &amp; Bags</option>
+              <option value="automotive">Automotive &amp; Riding</option>
+              <option value="fashion">Apparel &amp; Footwear</option>
+              <option value="books_stationery">Books &amp; Stationery</option>
+              <option value="general">General Merchandise</option>
+            </select>
+          </div>
+          <div class="form-group half">
+            <label for="goal-sort-select">Evaluation Priority</label>
+            <select id="goal-sort-select" class="form-input">
+              <option value="value">Optimal Value</option>
+              <option value="spec_desc">Maximum Specifications</option>
+              <option value="price_asc">Lowest Price</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="goal-requirements-summary" class="requirements-box"></div>
+
+        <button id="btn-save-goal" class="btn-action-primary full-width">Save &amp; Activate Criteria</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- TAB 6: TRENDS (90-Day Price Range & Timing Advisory) -->
+  <section id="tab-history" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Price History</h3>
+        <span id="history-window-tag" class="text-muted">90-Day Range</span>
+      </div>
+
+      <div id="price-verdict-box" class="verdict-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="price-verdict-title" class="verdict-title">Analyzing price position...</strong>
+          <span id="buy-wait-badge" class="state-pill pill-green">Evaluating</span>
+        </div>
+        <p id="price-verdict-text" class="verdict-desc"></p>
+      </div>
+
+      <div class="sparkline-metrics-grid">
+        <div class="metric-cell">
+          <span class="m-label">Current</span>
+          <span id="hist-current" class="m-val text-blue">₹0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="m-label">90-Day Low</span>
+          <span id="hist-lowest" class="m-val text-green">₹0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="m-label">90-Day Avg</span>
+          <span id="hist-average" class="m-val">₹0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="m-label">90-Day High</span>
+          <span id="hist-highest" class="m-val text-red">₹0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="m-label">Volatility</span>
+          <span id="hist-volatility" class="m-val text-amber">0%</span>
+        </div>
+      </div>
+
+      <div class="sparkline-chart-card">
+        <div id="sparkline-container" class="sparkline-container">
+          <svg id="sparkline-svg" class="sparkline-svg" viewBox="0 0 360 140" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sparkline-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.32"></stop>
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.0"></stop>
+              </linearGradient>
+            </defs>
+            <path id="sparkline-area" class="sparkline-area" d="" fill="url(#sparkline-grad)"></path>
+            <path id="sparkline-path" class="sparkline-path" d="" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle id="sparkline-low-dot" class="sparkline-low-dot" r="4.5" cx="-10" cy="-10" style="display:none;"></circle>
+            <line id="sparkline-cursor-line" class="sparkline-cursor-line" x1="-10" y1="0" x2="-10" y2="140" style="display:none;"></line>
+            <circle id="sparkline-hover-dot" class="sparkline-hover-dot" r="4" cx="-10" cy="-10" style="display:none;"></circle>
+            <rect id="sparkline-overlay" class="sparkline-overlay" x="0" y="0" width="360" height="140" fill="transparent"></rect>
+          </svg>
+          <div id="sparkline-tooltip" class="sparkline-tooltip" style="display:none;"></div>
+        </div>
+        <div class="chart-axis-labels">
+          <span id="chart-date-start">-90 Days</span>
+          <span id="chart-date-mid">-45 Days</span>
+          <span id="chart-date-end">Current</span>
+        </div>
+      </div>
+
+      <div class="buy-wait-card">
+        <div class="bw-header">
+          <h4>Procurement Timing Advisory</h4>
+        </div>
+        <p id="buy-wait-advice" class="bw-advice">Evaluating seasonal pricing cycles and promotional windows...</p>
+      </div>
+
+      <details class="history-details-toggle">
+        <summary class="history-details-summary">View Recorded Price Observations</summary>
+        <ul id="history-points-list" class="parts-list" style="margin-top:8px;">
+          <li class="text-muted">Loading observation log...</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- TAB 7: OFFERS (Net Price & Offer Calculator) -->
+  <section id="tab-coupons" class="tab-content">
+    <div class="card">
+      <h3 class="card-title">Net Price &amp; Offer Calculator</h3>
+      <p class="text-muted">Calculates net out-of-pocket cost across promotional codes, bank instant discounts, and trade-in credits.</p>
+
+      <div class="form-group" style="margin-top:10px;">
+        <label for="coupon-bank-select">Payment Instrument / Bank Offer</label>
+        <select id="coupon-bank-select" class="form-input">
+          <option value="">Standard Payment (No Bank Offer)</option>
+          <option value="HDFC">HDFC Bank Credit/EMI (₹1,500 Instant Discount)</option>
+          <option value="ICICI">ICICI Bank Credit/EMI (₹1,250 Instant Discount)</option>
+          <option value="SBI">SBI Card Offer (₹1,000 Instant Discount)</option>
+          <option value="Axis">Axis Bank Credit Card (₹750 Instant Discount)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="coupon-code-input">Promo / Coupon Code</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="coupon-code-input" class="form-input" placeholder="Promo code (e.g. SAVE10)" />
+          <button id="btn-test-coupons" class="btn-action-primary" style="padding:4px 10px; font-size:11px; white-space:nowrap;">Use Best Coupon</button>
+        </div>
+        <div id="available-coupons-wrapper" style="margin-top: 8px;">
+          <div style="font-size:10.5px; font-weight:600; color:var(--text-muted); margin-bottom:4px;">Available Store Codes — Select to apply:</div>
+          <div id="available-coupons-list" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="coupon-exchange-input">Trade-In / Exchange Credit (₹)</label>
+          <input type="number" id="coupon-exchange-input" class="form-input" min="0" placeholder="0" value="0" />
+        </div>
+        <div class="form-group half">
+          <label for="coupon-coins-input">Loyalty / Store Credits (₹)</label>
+          <input type="number" id="coupon-coins-input" class="form-input" min="0" placeholder="0" value="0" />
+        </div>
+      </div>
+
+      <div class="net-price-summary-card">
+        <div class="net-price-row">
+          <span>Base Listed Price</span>
+          <span id="stack-base-price">₹0</span>
+        </div>
+        <div class="net-price-row discount-row">
+          <span>Promotional Code Discount</span>
+          <span id="stack-coupon-discount">-₹0</span>
+        </div>
+        <div class="net-price-row discount-row">
+          <span>Bank Instant Discount</span>
+          <span id="stack-bank-discount">-₹0</span>
+        </div>
+        <div class="net-price-row discount-row">
+          <span>Trade-In &amp; Store Credits</span>
+          <span id="stack-other-discount">-₹0</span>
+        </div>
+        <div class="net-price-divider"></div>
+        <div class="net-price-total-row">
+          <span>Estimated Net Price</span>
+          <span id="stack-final-price">₹0</span>
+        </div>
+        <div class="net-price-sub" id="stack-savings-summary">Estimated Total Savings: ₹0 (Subject to merchant checkout eligibility)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 8: MONITORS (Price Alerts, Return Ledger & Spend Analytics) -->
+  <section id="tab-tracker" class="tab-content" style="position:relative;">
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Order Return &amp; Warranty Ledger</h3>
+        <button id="btn-add-manual-order" class="btn-secondary-sm">+ Record Order</button>
+      </div>
+      <p class="text-muted">Tracks active return deadlines and manufacturer warranty coverage windows.</p>
+
+      <div id="tracker-orders-list" class="parts-list" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Spending Summary</h3>
+      <p class="text-muted">Local expenditure breakdown across tracked merchants.</p>
+
+      <div class="markup-summary-box" style="margin-top:8px;">
+        <div class="markup-stat">
+          <span class="label">Total Expenditure</span>
+          <span id="spend-total-val" class="val text-blue">₹0</span>
+        </div>
+        <div class="markup-stat">
+          <span class="label">Recorded Orders</span>
+          <span id="spend-count-val" class="val">0</span>
+        </div>
+        <div class="markup-stat">
+          <span class="label">Primary Merchant</span>
+          <span id="spend-top-store" class="val text-green">—</span>
+        </div>
+      </div>
+      <ul id="spend-breakdown-list" class="parts-list" style="margin-top:8px;">
+        <li class="text-muted">No recorded orders yet.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Price &amp; Stock Alerts</h3>
+        <span class="state-pill pill-blue">Alerts On</span>
+      </div>
+      <p class="text-muted">Monitors merchant inventory and notifies you when target price thresholds are met.</p>
+
+      <div class="monitor-control-box">
+        <div>
+          <div style="font-weight:600; font-size:12px; color:var(--text-main);">Active Product Price Monitor</div>
+          <div id="daemon-status-text" style="font-size:11px; color:var(--text-muted);">Ready to monitor price and stock changes</div>
+        </div>
+        <button id="btn-toggle-daemon" class="btn-action-primary" style="padding:5px 12px; font-size:11px;">Enable Monitor</button>
+      </div>
+
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+        <div class="card-header" style="margin-bottom:6px;">
+          <h4 style="margin:0; font-size:12px; font-weight:600; color:var(--text-main);">Active Price &amp; Stock Watchlist</h4>
+          <span id="watchlist-count-pill" class="state-pill pill-blue">0 Watched</span>
+        </div>
+        <ul id="tracker-watchlist-container" class="parts-list" style="margin:0; padding:0; list-style:none;">
+          <li class="text-muted">No products watched yet. Click "Enable Monitor" or "Track Price" on any card.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 9: INTEL (External Community Consensus) -->
+  <section id="tab-intel" class="tab-content">
+    <div class="card" style="position:relative;">
+
+      <div class="card-header">
+        <h3 class="card-title">External Community Consensus</h3>
+        <span class="state-pill pill-blue">Owner Insights</span>
+      </div>
+      <p class="text-muted">Aggregates technical forum discussions, Reddit owner threads, and independent reviewer benchmarks.</p>
+
+      <div class="consensus-score-box">
+        <div class="consensus-score-val" id="intel-score">—</div>
+        <div>
+          <div style="font-weight:600; font-size:12px; color:var(--text-main);">Community Consensus Index</div>
+          <div style="font-size:11px; color:var(--text-muted);">Synthesized from independent owner discussions</div>
+        </div>
+      </div>
+
+      <div class="review-block">
+        <h4 class="review-section-heading heading-warning">Reported Long-Term Considerations</h4>
+        <ul id="intel-flaws-list" class="review-list">
+          <li>Querying external discussion threads...</li>
+        </ul>
+      </div>
+
+      <div class="review-block">
+        <h4 class="review-section-heading heading-info">Forum &amp; Reddit Consensus</h4>
+        <p id="intel-reddit-text" style="font-size:12px; color:var(--text-main); margin-top:4px;">Retrieving community discussions...</p>
+      </div>
+
+      <div class="review-block">
+        <h4 class="review-section-heading heading-positive">Long-Term Reliability (6+ Months)</h4>
+        <p id="intel-durability-text" style="font-size:12px; color:var(--text-main); margin-top:4px;">Evaluating ownership durability telemetry...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    Kestrel ranks products strictly by specification fit and net value. Partner links may earn a referral fee at no additional cost to you.
+  </footer>
+
+  <script src="../lib/normalize.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/fit.js"></script>
+  <script src="../lib/coupons.js"></script>
+  <script src="../lib/tracker.js"></script>
+  <script src="../lib/affiliate.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

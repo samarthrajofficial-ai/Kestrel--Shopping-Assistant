@@ -1,0 +1,78 @@
+{
+  "manifest_version": 3,
+  "name": "Kestrel - Shopping Assistant",
+  "version": "1.1.0",
+  "description": "AI shopping assistant for product specification analysis, multi-merchant price comparison, and deal intelligence.",
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "alarms",
+    "activeTab",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "action": {
+    "default_title": "Kestrel - Shopping Assistant",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*/*",
+        "file:///*"
+      ],
+      "js": [
+        "lib/normalize.js",
+        "lib/scrub.js",
+        "lib/validate.js",
+        "lib/ruleParser.js",
+        "lib/fit.js",
+        "lib/coupons.js",
+        "lib/tracker.js",
+        "lib/affiliate.js",
+        "content/adapters/amazon.js",
+        "content/adapters/flipkart.js",
+        "content/adapters/myntra.js",
+        "content/adapters/mdcomputers.js",
+        "content/adapters/vedant.js",
+        "content/adapters/reliancedigital.js",
+        "content/adapters/quickcommerce.js",
+        "content/adapters/default.js",
+        "content/content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/badge.css",
+        "icons/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
